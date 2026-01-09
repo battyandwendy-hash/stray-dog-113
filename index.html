@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>臺灣遊蕩犬分析</title>
+    <!-- 引入地圖與圖表函式庫 -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: "Microsoft JhengHei", sans-serif; line-height: 1.6; padding: 20px; background-color: #f4f4f4; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; text-align: center; }
+        .author { text-align: center; color: #7f8c8d; font-style: italic; }
+        #map { height: 500px; width: 100%; margin: 20px 0; border-radius: 8px; }
+        .analysis { background: #e8f6f3; padding: 15px; border-left: 5px solid #1abc9c; margin: 10px 0; }
+        canvas { margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>臺灣遊蕩犬分析</h1>
+    <p class="author">作者：張碧芳</p>
+
+    <div class="intro">
+        <h3>前言</h3>
+        <p>本網頁旨在分析臺灣遊蕩犬的空間分布情形。遊蕩犬議題不僅涉及動物福利，更與公共安全、維護生態平衡及疾病防疫息息相關。透過數據視覺化，我們能更客觀地討論絕育政策（TNVR）與收容資源的配置。本網頁數據主要參考「農業部 111-113 年全臺遊蕩犬數調查」（註：此為模擬數據），並結合內政部人口統計進行每百人犬數換算。透過互動地圖與圖表，期許增進大眾對於流浪動物議題的理性參與。 (約 160 字)</p>
+    </div>
+
+    <h2>1. 縣市遊蕩犬估計數地圖</h2>
+    <div id="map"></div>
+    <div class="analysis">
+        <strong>關鍵數字分析：</strong> 全臺遊蕩犬數量分布極不均勻，南部農業大縣如臺南、高雄因地理環境較廣，估計數普遍破萬。顏色越紅代表數量越密集，這反映出郊區與農牧地帶仍是遊蕩犬管理的核心挑戰區。
+    </div>
+
+    <h2>2. 每百人遊蕩犬數排序</h2>
+    <canvas id="barChart"></canvas>
+    <div class="analysis">
+        <strong>關鍵數字分析：</strong> 雖然臺南總數多，但以「每百人犬數」來看，花東與偏鄉地區因人口密度低，犬隻比例反而更高。這代表城鄉管理的邏輯應有所不同：城市應注重棄養防治，鄉村則應強化絕育與餵食行為管理。
+    </div>
+</div>
+
+<script>
+    // 1. 模擬數據 (請依據實際 113 年調查數據修改)
+    const dogData = [
+        { name: "臺北市", count: 3500, per100: 0.14, lat: 25.03, lng: 121.56 },
+        { name: "臺中市", count: 12000, per100: 0.42, lat: 24.14, lng: 120.67 },
+        { name: "臺南市", count: 19000, per100: 1.02, lat: 22.99, lng: 120.21 },
+        { name: "高雄市", count: 18000, per100: 0.65, lat: 22.62, lng: 120.31 },
+        { name: "屏東縣", count: 11000, per100: 1.35, lat: 22.67, lng: 120.48 }
+    ];
+
+    // 2. 地圖初始化
+    const map = L.map('map').setView([23.6, 121.0], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    dogData.forEach(city => {
+        // 根據數量變色邏輯 (紅、橘、黃)
+        const color = city.count > 15000 ? 'red' : city.count > 8000 ? 'orange' : 'gold';
+        L.circleMarker([city.lat, city.lng], {
+            radius: city.count / 1000 + 5,
+            color: color,
+            fillOpacity: 0.6
+        }).addTo(map).bindPopup(`<b>${city.name}</b><br>估計犬數: ${city.count} 隻<br>每百人犬數: ${city.per100}`);
+    });
+
+    // 3. 橫條圖初始化
+    const sortedData = [...dogData].sort((a, b) => b.per100 - a.per100);
+    const ctx = document.getElementById('barChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: sortedData.map(d => d.name),
+            datasets: [{
+                label: '每百人遊蕩犬數',
+                data: sortedData.map(d => d.per100),
+                backgroundColor: 'rgba(26, 188, 156, 0.7)',
+                borderColor: '#16a085',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            indexAxis: 'y', // 改為橫條圖
+            responsive: true,
+            plugins: { tooltip: { enabled: true } }
+        }
+    });
+</script>
+
+</body>
+</html>
